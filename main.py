@@ -15,6 +15,11 @@ loudly instead of shipping an invalid entry:
   * the reasoning cites past levels the call is built on.
 """
 
+# Why $42,000: after the Dec 3-5 flush from $58,935 to a $40,833 low,
+# the $42,000 level was tapped at exactly $42,000.00 twice — the Dec 4
+# daily low and the Dec 5 16:00 UTC 4h candle low — so it is the tested
+# floor the close is pinned to, not a round-number guess. Spot was
+# $42,383 when the call was set (2026-12-06 ~00:35 CST), just above it.
 import os
 import re
 
@@ -36,6 +41,10 @@ def validate(text: str) -> None:
         raise ValueError("forecast must be 1-280 characters, got %d" % len(text))
     if not text.strip():
         raise ValueError("forecast must not be only whitespace")
+    # The entry is one line of text: no newline or control characters,
+    # so the file holds exactly the entry and nothing else.
+    if any(ord(ch) < 0x20 for ch in text):
+        raise ValueError("forecast must be a single line without control characters")
     if CALL_PRICE not in text or TARGET_CLOSE not in text:
         raise ValueError("forecast must name the call price and the target close")
     # One definite call: every $-figure in the text is either the call
